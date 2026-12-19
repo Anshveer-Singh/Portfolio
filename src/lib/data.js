@@ -11,7 +11,7 @@ export const profile = {
   phone: '+91 7795478003',
   resume: 'https://drive.google.com/file/d/17Pp8wXhmL6BGtctHEXfqwqHOK5MEcSo4/view',
   socials: [
-    { label: 'GitHub', handle: '@AnshveerSinghVIT', url: 'https://github.com/AnshveerSinghVIT/' },
+    { label: 'GitHub', handle: '@Anshveer-Singh', url: 'https://github.com/Anshveer-Singh/' },
     { label: 'LinkedIn', handle: 'in/anshveer-singh', url: 'https://www.linkedin.com/in/anshveer-singh-3523b728b/' },
     { label: 'Credly', handle: 'badges', url: 'https://www.credly.com/users/anshveer-singh-23bce0703/badges#credly' },
     { label: 'Google Skills', handle: 'profile', url: 'https://www.skills.google/public_profiles/a0bfdad5-777c-4017-8384-8199118381ff' },
@@ -84,7 +84,7 @@ export const projects = [
     stack: ['Python', 'Sentence-Transformers', 'RAG', 'NetworkX'],
     visual: 'graph',
     accent: '#0f9d6b',
-    url: 'https://github.com/AnshveerSinghVIT/ExamBasedNLP',
+    url: 'https://github.com/Anshveer-Singh/ExamBasedNLP',
     urlLabel: 'View source',
     summary:
       'Reads a syllabus and past-year questions, ranks topics by semantic importance and maps how concepts depend on one another.',
@@ -115,7 +115,7 @@ export const projects = [
     stack: ['Python', 'Vertex AI', 'Flask'],
     visual: 'ml',
     accent: '#7c5cff',
-    url: 'https://github.com/AnshveerSinghVIT/Mental_Health_Prediction_ML_Project',
+    url: 'https://github.com/Anshveer-Singh/Mental_Health_Prediction_ML_Project',
     urlLabel: 'View source',
     summary: 'A machine-learning classifier that predicts mental-health conditions, built with Google Cloud Vertex AI and served through Flask.',
     points: ['Built during the Smartbridge ML training programme', 'Trained with Vertex AI', 'Served through a Flask web app'],
