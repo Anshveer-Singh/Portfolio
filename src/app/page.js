@@ -1,19 +1,20 @@
-import SmoothScroll from '@/components/site/SmoothScroll';
-import Preloader from '@/components/site/Preloader';
-import Cursor from '@/components/site/Cursor';
-import Nav from '@/components/site/Nav';
-import Toast from '@/components/site/Toast';
-import Hero from '@/components/site/Hero';
-import Manifesto from '@/components/site/Manifesto';
-import Numbers from '@/components/site/Numbers';
-import Interlude from '@/components/site/Interlude';
-import Work from '@/components/site/Work';
-import Campus from '@/components/site/Campus';
-import Arsenal from '@/components/site/Arsenal';
-import ExperienceSection from '@/components/site/ExperienceSection';
-import Beyond from '@/components/site/Beyond';
-import Contact from '@/components/site/Contact';
-import Overlays from '@/components/site/Overlays';
+import './launch.css';
+import './story.css';
+import './chapters.css';
+import './chat.css';
+import About from '@/components/launch/About';
+import Chrome from '@/components/launch/Chrome';
+import Contact from '@/components/launch/Contact';
+import Cursor from '@/components/launch/Cursor';
+import Defs from '@/components/launch/Defs';
+import Education from '@/components/launch/Education';
+import Experience from '@/components/launch/Experience';
+import Flow from '@/components/launch/Flow';
+import Intro from '@/components/launch/Intro';
+import LazyOverlays from '@/components/launch/LazyOverlays';
+import Opening from '@/components/launch/Opening';
+import Skills from '@/components/launch/Skills';
+import Work from '@/components/launch/Work';
 import ViewToggle from '@/components/ViewToggle';
 import { profile, projects, skills } from '@/lib/data';
 import { SITE_URL } from '@/lib/site';
@@ -38,28 +39,28 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <a href="#work" className="skip-link">
-        Skip to work
-      </a>
-      <SmoothScroll />
-      <Preloader />
+      <div className="lx">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <Chrome />
+        <Defs />
+        <main id="main" tabIndex={-1}>
+          <Flow />
+          <Intro>
+            <Opening />
+            <About />
+          </Intro>
+          <Experience />
+          <Work />
+          <Education />
+          <Skills />
+          <Contact />
+        </main>
+        <LazyOverlays />
+        <ViewToggle current="editorial" />
+      </div>
       <Cursor />
-      <Nav />
-      <main>
-        <Hero />
-        <Manifesto />
-        <Numbers />
-        <Interlude />
-        <Work />
-        <Campus />
-        <Arsenal />
-        <ExperienceSection />
-        <Beyond />
-        <Contact />
-      </main>
-      <Overlays />
-      <ViewToggle current="editorial" />
-      <Toast />
     </>
   );
 }

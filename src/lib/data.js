@@ -28,7 +28,7 @@ export const manifesto =
   'I build software where models meet people — AI that earns its place, full-stack products that ship, and interfaces you want to keep exploring.';
 
 export const stats = [
-  { value: 9.34, decimals: 2, label: 'CGPA at VIT Vellore', note: '9.59 GPA in semester five' },
+  { value: 9.4, decimals: 2, label: 'CGPA at VIT Vellore', note: '9.87 GPA in semester seven' },
   { value: 96, suffix: '%', label: 'Detection accuracy', note: 'LLM-assisted driver vulnerability analysis at Dell' },
   { value: 600, suffix: '+', label: 'Active users', note: 'on VALL, the campus app I helped found' },
   { value: 1500, suffix: '+', label: 'Units managed', note: 'by the RealPro Nexus inventory engine' },
@@ -36,21 +36,43 @@ export const stats = [
 
 export const projects = [
   {
+    id: 'checksum',
+    type: 'Systems',
+    title: 'Checksum',
+    kind: 'Offline-first expense splitting for Android',
+    context: 'Open source · 2026',
+    stack: ['Kotlin', 'Jetpack Compose', 'Rust', 'SQLite'],
+    visual: 'graph',
+    accent: '#00a86b',
+    url: 'https://github.com/checksum-app/checksum-official',
+    urlLabel: 'View source',
+    site: 'https://checksum-app.github.io',
+    summary:
+      'An Android app for splitting expenses with no account and no server. Every phone keeps the group’s signed, append-only ledger, and phones sync directly over Wi-Fi, Bluetooth, a QR code or a file.',
+    points: [
+      'Rust ledger core, tested byte for byte against a Python reference simulator and a bounded model checker',
+      'Reads receipts on the phone, offline',
+      'Open source under GPL-3.0, five releases to v0.1.4',
+    ],
+  },
+  {
     id: 'driver-analysis',
+    type: 'Security',
     title: 'Driver Vulnerability AI',
     kind: 'LLM-assisted security analysis',
-    context: 'Dell Technologies · 2026',
+    context: 'Internship project · 2026',
     stack: ['Ghidra', 'Local LLMs', 'Static analysis'],
     visual: 'security',
     accent: '#0672cb',
     url: null,
     summary:
       'AI-assisted security tooling that pairs Ghidra with locally hosted large language models to automate vulnerability assessment of Windows drivers.',
-    points: ['96% detection accuracy', 'Analysis time cut from hours to minutes', 'Built during my undergraduate internship at Dell Technologies'],
+    points: ['96% detection accuracy', 'Analysis time cut from hours to minutes'],
     note: 'Internal work — shared at a high level.',
   },
   {
     id: 'realpro',
+    type: 'Products',
     title: 'RealPro Nexus',
     kind: 'E-commerce platform for Lemon',
     context: 'Full-stack build',
@@ -64,6 +86,7 @@ export const projects = [
   },
   {
     id: 'vall',
+    type: 'Products',
     title: 'VALL Social',
     kind: 'Campus social network',
     context: 'Founding member & designer',
@@ -78,6 +101,7 @@ export const projects = [
   },
   {
     id: 'examguide',
+    type: 'Applied AI',
     title: 'ExamGuideAI',
     kind: 'AI exam strategist',
     context: 'NLP · RAG · knowledge graphs',
@@ -96,6 +120,7 @@ export const projects = [
   },
   {
     id: 'self-healing',
+    type: 'Systems',
     title: 'Self-Healing Cloud',
     kind: 'Resilient infrastructure',
     context: 'Chaos engineering',
@@ -109,6 +134,7 @@ export const projects = [
   },
   {
     id: 'mental-health',
+    type: 'Applied AI',
     title: 'Mental Health AI',
     kind: 'Diagnostic classifier',
     context: 'Smartbridge ML programme',
@@ -126,7 +152,7 @@ export const alsoBuilt = [{ title: 'ProjectPROduction', kind: 'PDF syllabus pars
 
 export const skills = {
   'AI & ML': ['LLMs', 'RAG', 'AI Agents', 'Prompt Engineering', 'NLP', 'Vertex AI', 'Scikit-learn'],
-  Languages: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C++', 'SQL'],
+  Languages: ['Python', 'TypeScript', 'JavaScript', 'Kotlin', 'Rust', 'Java', 'C++', 'SQL'],
   'Web & Backend': ['Next.js', 'React', 'Node.js', 'Flask', 'Prisma', 'Tailwind CSS', 'Three.js'],
   Data: ['PostgreSQL', 'MongoDB', 'Supabase'],
   'Cloud & DevOps': ['Docker', 'AWS EC2', 'Google Cloud', 'Git'],
@@ -162,8 +188,9 @@ export const campus = {
   title: 'Vellore Institute of Technology',
   degree: 'B.Tech, Computer Science & Engineering',
   classOf: '2027',
-  cgpa: '9.34',
-  best: '9.59 GPA in semester five',
+  cgpa: '9.40',
+  // GPA for each semester, first to seventh.
+  semesters: [9.12, 9.28, 9.37, 9.53, 9.59, 9.02, 9.87],
   coursework: ['Artificial Intelligence', 'NLP', 'Software Engineering', 'Design & Analysis of Algorithms', 'Operating Systems', 'Computer Networks', 'Compiler Design', 'Theory of Computation', 'Cryptography & Network Security', 'Cloud Architecture', 'Embedded Systems', 'Linear Algebra'],
   photos: [
     {
@@ -223,12 +250,18 @@ export const beyond = {
 };
 
 export const sections = [
-  { id: 'top', label: 'Index' },
-  { id: 'work', label: 'Work' },
-  { id: 'campus', label: 'Campus' },
-  { id: 'arsenal', label: 'Arsenal' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'home', label: 'Home', href: '/#top' },
+  { id: 'about', label: 'About', href: '/#about' },
+  { id: 'experience', label: 'Experience', href: '/#experience' },
+  { id: 'work', label: 'Selected work', href: '/#work' },
+  { id: 'education', label: 'Education', href: '/#education' },
+  { id: 'skills', label: 'Capabilities', href: '/#skills' },
+  { id: 'contact', label: 'Contact', href: '/#contact' },
 ];
 
-export const aiSectionMap = { intro: 'top', skills: 'arsenal', projects: 'work', experience: 'experience', contact: 'contact' };
+export const workTypes = [
+  { id: 'security', label: 'Security', line: 'Finding what is unsafe before someone else does.' },
+  { id: 'systems', label: 'Systems', line: 'Software that keeps working when the network or a node does not.' },
+  { id: 'applied-ai', label: 'Applied AI', line: 'Models that read, rank and classify, built into real tools.' },
+  { id: 'products', label: 'Products', line: 'The screens and flows people use every day.' },
+];

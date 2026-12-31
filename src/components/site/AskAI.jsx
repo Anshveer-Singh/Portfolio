@@ -3,17 +3,18 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { projects } from '@/lib/data';
-import { emit, lockScroll, scrollToId } from '@/lib/scroll';
+import { emit, go, lockScroll } from '@/lib/scroll';
 import EmailForm from './EmailForm';
 
-const STORE = 'as-ai-chat-v2';
-const GREETING = 'Hi — I’m Anshveer’s AI. Ask me about his work, skills or experience, and I’ll point you to the right part of the page.';
-const STARTERS = ['What did he build at Dell?', 'Show me his best projects', 'Is he good with LLMs and RAG?', 'How can I reach him?'];
+const STORE = 'as-ai-chat-v3';
+const GREETING = 'What would you like to know about Anshveer?';
+const STARTERS = ['What did he do at Dell?', 'Which of his projects use AI?', 'What is Checksum?', 'How can I reach him?'];
 
-const SECTION_IDS = { intro: 'top', projects: 'work', campus: 'campus', skills: 'arsenal', experience: 'experience', beyond: 'beyond', contact: 'contact' };
-const SECTION_LABELS = { intro: 'the intro', projects: 'Work', campus: 'Campus', skills: 'Arsenal', experience: 'Experience', beyond: 'Off the clock', contact: 'Contact' };
+const SECTION_IDS = { intro: '/#top', projects: '/#work', campus: '/#education', skills: '/#skills', experience: '/#experience', beyond: '/#about', contact: '/#contact' };
+const SECTION_LABELS = { intro: 'the start', projects: 'Selected work', campus: 'Education', skills: 'Capabilities', experience: 'Experience', beyond: 'About', contact: 'Contact' };
 
 const PROJECT_ALIASES = {
+  checksum: ['checksum'],
   'driver-analysis': ['driver vulnerab', 'ghidra'],
   realpro: ['realpro'],
   vall: ['vall'],
@@ -135,6 +136,7 @@ export default function AskAI() {
   const listRef = useRef(null);
   const launcher = useRef(null);
   const abortRef = useRef(null);
+  const moved = useRef(false);
   const messagesRef = useRef(messages);
 
   useEffect(() => {
@@ -147,11 +149,11 @@ export default function AskAI() {
   const patch = (id, fn) => setMessages((list) => list.map((m) => (m.id === id ? { ...m, ...fn(m) } : m)));
 
   const goTo = useCallback((nav, { closeSheet } = {}) => {
-    const id = SECTION_IDS[nav];
-    if (!id) return;
+    const href = SECTION_IDS[nav];
+    if (!href) return;
     if (nav === 'contact') setShowForm(true);
     if (closeSheet) setOpen(false);
-    setTimeout(() => scrollToId(id), closeSheet ? 320 : 200);
+    setTimeout(() => go(href), closeSheet ? 320 : 200);
   }, []);
 
   const ask = useCallback(
@@ -165,6 +167,7 @@ export default function AskAI() {
       const botId = uid();
       setMessages((list) => [...list, userMsg, { id: botId, role: 'assistant', content: '', streaming: true, question: q }]);
       setBusy(true);
+      moved.current = false;
       const controller = new AbortController();
       abortRef.current = controller;
 
@@ -197,7 +200,7 @@ export default function AskAI() {
         }
         const parsed = parseReply(raw, false);
         if (parsed.error && !parsed.text) {
-          patch(botId, () => ({ content: 'I lost my train of thought mid-answer.', error: true, streaming: false }));
+          patch(botId, () => ({ content: 'The answer stopped halfway.', error: true, streaming: false }));
           return;
         }
         patch(botId, () => ({ content: raw, streaming: false }));
@@ -208,7 +211,7 @@ export default function AskAI() {
         if (err?.name === 'AbortError') {
           patch(botId, (m) => ({ streaming: false, stopped: true, content: m.content }));
         } else {
-          patch(botId, () => ({ content: 'I can’t reach my brain right now — check your connection and try again.', error: true, streaming: false, fallbackNav: guessNav(q) }));
+          patch(botId, () => ({ content: 'I couldn’t connect. Check your connection and try again.', error: true, streaming: false, fallbackNav: guessNav(q) }));
         }
       } finally {
         abortRef.current = null;
@@ -261,8 +264,9 @@ export default function AskAI() {
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
-    if (nearBottom || !busy) el.scrollTo({ top: el.scrollHeight, behavior: busy ? 'auto' : 'smooth' });
+    // The latest question stays at the top, so its answer is read from the beginning, unless the visitor has scrolled.
+    const asked = [...el.querySelectorAll('.ai__msg--me')].pop();
+    if (asked && !moved.current) el.scrollTop += asked.getBoundingClientRect().top - el.getBoundingClientRect().top - 20;
   }, [messages, busy, showForm, open]);
 
   useEffect(() => {
@@ -280,7 +284,8 @@ export default function AskAI() {
 
   const last = messages[messages.length - 1];
   const lastParsed = last?.role === 'assistant' && !last.streaming && !last.error ? parseReply(last.content, false) : null;
-  const suggestions = messages.length === 1 ? STARTERS : lastParsed?.next ?? [];
+  const fresh = messages.length === 1 && !showForm;
+  const suggestions = fresh ? [] : lastParsed?.next ?? [];
   const isSheet = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
 
   return (
@@ -294,7 +299,6 @@ export default function AskAI() {
         aria-expanded={open}
         aria-controls="ai-panel"
         aria-label={open ? 'Close AI chat' : 'Ask my AI'}
-        data-cursor={open ? 'Close' : 'Ask'}
       >
         <span className="ai__orb" aria-hidden="true" />
         <span className="ai__launcher-text">{open ? 'Close' : 'Ask my AI'}</span>
@@ -328,10 +332,10 @@ export default function AskAI() {
             <header className="ai__head">
               <span className="ai__orb ai__orb--sm" data-busy={busy} aria-hidden="true" />
               <div className="ai__head-text">
-                <p className="ai__title">AI Navigator</p>
+                <p className="ai__title">Ask about Anshveer</p>
                 <p className="ai__sub mono">
                   <span className="ai__status" data-busy={busy} aria-hidden="true" />
-                  {busy ? 'Thinking…' : 'Answers from Anshveer’s résumé'}
+                  {busy ? 'Thinking' : 'AI, answering from his résumé'}
                 </p>
               </div>
               <div className="ai__head-actions">
@@ -349,8 +353,23 @@ export default function AskAI() {
               </div>
             </header>
 
-            <ol ref={listRef} className="ai__list" data-lenis-prevent aria-busy={busy}>
-              {messages.map((m) => {
+            {fresh ? (
+              <div className="ai__start">
+                <span className="ai__orb ai__orb--big" aria-hidden="true" />
+                <p className="ai__hello">{GREETING}</p>
+                <ul>
+                  {STARTERS.map((c) => (
+                    <li key={c}>
+                      <button type="button" onClick={() => ask(c)}>
+                        {c}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+            <ol ref={listRef} className="ai__list" onWheel={() => (moved.current = true)} onTouchMove={() => (moved.current = true)} data-lenis-prevent aria-busy={busy}>
+              {messages.filter((m) => m.id !== 'greeting').map((m) => {
                 if (m.role === 'user') {
                   return (
                     <li key={m.id} className="ai__msg ai__msg--me">
@@ -382,12 +401,12 @@ export default function AskAI() {
                       <div className="ai__actions">
                         {m.error && m.question && (
                           <button type="button" className="ai__action" onClick={() => retry(m)} disabled={busy}>
-                            ↻ Try again
+                            Try again
                           </button>
                         )}
                         {nav && !m.streaming && (
                           <button type="button" className="ai__action ai__action--go" onClick={() => goTo(nav, { closeSheet: isSheet })}>
-                            Take me to {SECTION_LABELS[nav]} →
+                            Go to {SECTION_LABELS[nav]}
                           </button>
                         )}
                         {related.map((p) => (
@@ -402,7 +421,7 @@ export default function AskAI() {
                             }}
                           >
                             <span className="ai__action-dot" aria-hidden="true" />
-                            {p.title} case file
+                            Open {p.title}
                           </button>
                         ))}
                       </div>
@@ -421,6 +440,7 @@ export default function AskAI() {
                 </li>
               )}
             </ol>
+            )}
 
             {suggestions.length > 0 && !busy && (
               <div className="ai__chips" role="group" aria-label="Suggested questions">
@@ -454,7 +474,7 @@ export default function AskAI() {
                     send();
                   }
                 }}
-                placeholder="Ask anything about Anshveer…"
+                placeholder="Ask a question"
                 autoComplete="off"
                 maxLength={1000}
                 enterKeyHint="send"
@@ -465,14 +485,16 @@ export default function AskAI() {
                 </button>
               ) : (
                 <button type="submit" className="ai__send" aria-label="Send" disabled={!draft.trim()}>
-                  ↑
+                  <svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M8 13V3M3.8 7.2 8 3l4.2 4.2" />
+                  </svg>
                 </button>
               )}
             </form>
             <p className="sr-only" aria-live="polite">
               {announce}
             </p>
-            <p className="ai__foot mono">Enter to send · Shift+Enter for a new line · AI can be wrong</p>
+            <p className="ai__foot mono">It can make mistakes. For anything important, email him.</p>
           </motion.section>
         )}
       </AnimatePresence>

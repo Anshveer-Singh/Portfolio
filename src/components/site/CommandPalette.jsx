@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { profile, projects, sections } from '@/lib/data';
-import { emit, lockScroll, revealResume, scrollToId } from '@/lib/scroll';
+import { emit, go, lockScroll, revealResume } from '@/lib/scroll';
 
 async function copyEmail() {
   try {
@@ -17,7 +17,7 @@ async function copyEmail() {
 function buildCommands() {
   const open = (url) => () => window.open(url, '_blank', 'noopener');
   return [
-    ...sections.map((s) => ({ id: `go-${s.id}`, group: 'Navigate', label: s.label, hint: 'Jump to', run: () => scrollToId(s.id) })),
+    ...sections.map((s) => ({ id: `go-${s.id}`, group: 'Navigate', label: s.label, hint: 'Go to', run: () => go(s.href) })),
     ...projects.map((p) => ({ id: `case-${p.id}`, group: 'Case files', label: p.title, hint: p.kind, run: () => emit('case:open', p.id) })),
     { id: 'ask-ai', group: 'Actions', label: 'Ask my AI', hint: 'chat', run: () => emit('ai:ask') },
     { id: 'copy-email', group: 'Actions', label: 'Copy email address', hint: profile.email, run: copyEmail },

@@ -476,7 +476,7 @@ function ProjectsZone() {
   return (
     <group position={[0, 0, zoneZ]}>
       <Text font="/font.ttf" position={[0, isMobile ? 5.5 : 4, 0]} fontSize={isMobile ? 0.45 : 0.6} color="#334155" fontWeight={900} anchorX="center">ENGINEERING PROJECTS</Text>
-      <ProjectCard title="MENTAL HEALTH" subTitle="Diagnostic Classifier" tech="MACHINE LEARNING | FLASK" url="https://github.com/AnshveerSinghVIT/Mental_Health_Prediction_ML_Project" color="#7c3aed" position={[0, isMobile ? 3.0 : 2, 0]} scale={[0, 0]} />
+      <ProjectCard title="MENTAL HEALTH" subTitle="Diagnostic Classifier" tech="MACHINE LEARNING | FLASK" url="https://github.com/Anshveer-Singh/Mental_Health_Prediction_ML_Project" color="#7c3aed" position={[0, isMobile ? 3.0 : 2, 0]} scale={[0, 0]} />
       <ProjectCard title="REALPRO NEXUS" subTitle="E-commerce" tech="NEXT.JS | SUPABASE" url="https://lemon-iota.vercel.app" imgUrl="/lemon.png" color="#eab308" position={isMobile ? [0, -0.5, 0] : [-4, -2, 0]} scale={isMobile ? [2.5, 1.4] : [3.5, 2]} />
       <ProjectCard title="VALL SOCIAL" subTitle="Campus Social" tech="REACT | MONGODB" url="https://vmedia.onrender.com/" imgUrl="/vall.png" color="#3b82f6" scale={isMobile ? [2.5, 1.4] : [3.5, 2]} position={isMobile ? [0, -4.5, 0] : [4, -2, 0]} />
     </group>
@@ -553,7 +553,7 @@ function ContactZone() {
 
         <Button3D
           text="Github"
-          url="https://github.com/AnshveerSinghVIT/"
+          url="https://github.com/Anshveer-Singh/"
           color="#171515" /* GitHub Black */
           // Desktop: Right | Mobile: 3rd
           position={isMobile ? [0, -1.5, 0] : [3.8, 0.5, 0]}

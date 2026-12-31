@@ -8,8 +8,11 @@ const AWAY_TITLE = "Hey, come back! 👋";
 const FAVICON_ID = "dynamic-favicon";
 const SIZE = 64;
 const RADIUS = 14;
-// Redraw at ~9fps: plenty for a 16-32px icon, and each frame is a full PNG encode.
-const FRAME_INTERVAL = 110;
+// The icon's animation is one six-second loop at 8fps, plenty for a 16-32px icon. Each frame is a full PNG
+// encode, so every frame is drawn once, a few at a time while the page is idle, and then reused.
+const LOOP = 6000;
+const FRAME_INTERVAL = 125;
+const FRAME_COUNT = LOOP / FRAME_INTERVAL;
 
 function getFaviconLink() {
   let link = document.getElementById(FAVICON_ID);
@@ -32,14 +35,20 @@ function tracePill(ctx) {
   ctx.closePath();
 }
 
-// Renders the "AS" mark onto an offscreen canvas and returns a data URL.
-// `t` is elapsed ms driving every animated layer; pass `reducedMotion` to freeze them at a
+let canvas = null;
+
+// Renders the "AS" mark onto one reused canvas and returns a data URL.
+// `t` is ms into the loop driving every animated layer; pass `reducedMotion` to freeze them at a
 // pleasant resting frame for users who've asked the OS for less motion.
 function drawFocusedIcon(t, reducedMotion) {
-  const canvas = document.createElement("canvas");
-  canvas.width = SIZE;
-  canvas.height = SIZE;
-  const ctx = canvas.getContext("2d");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+  }
+  // Every frame is read straight back as a PNG, so it is drawn on the CPU: no wait for the graphics card.
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.clearRect(0, 0, SIZE, SIZE);
 
   tracePill(ctx);
   ctx.fillStyle = "#09090b";
@@ -50,7 +59,7 @@ function drawFocusedIcon(t, reducedMotion) {
   ctx.clip();
 
   // Ambient violet/indigo aura slowly orbiting behind the letters
-  const auraAngle = reducedMotion ? 0.6 : (t / 4200) * Math.PI * 2;
+  const auraAngle = reducedMotion ? 0.6 : (t / LOOP) * Math.PI * 2;
   const auraX = SIZE / 2 + Math.cos(auraAngle) * 10;
   const auraY = SIZE / 2 + Math.sin(auraAngle) * 10;
   const aura = ctx.createRadialGradient(auraX, auraY, 0, auraX, auraY, 36);
@@ -68,7 +77,7 @@ function drawFocusedIcon(t, reducedMotion) {
   ctx.fillRect(0, 0, SIZE, SIZE);
 
   // "AS" initials with a tiny breathing scale
-  const breath = reducedMotion ? 1 : 1 + Math.sin((t / 1300) * Math.PI * 2) * 0.025;
+  const breath = reducedMotion ? 1 : 1 + Math.sin((t / 1500) * Math.PI * 2) * 0.025;
   ctx.save();
   ctx.translate(SIZE / 2, SIZE / 2 + 1);
   ctx.scale(breath, breath);
@@ -82,7 +91,7 @@ function drawFocusedIcon(t, reducedMotion) {
 
   // Diagonal shimmer sweep across the letters — paints only over existing text pixels
   if (!reducedMotion) {
-    const cycle = 2800;
+    const cycle = 3000;
     const phase = t % cycle;
     if (phase < cycle * 0.5) {
       const progress = phase / (cycle * 0.5);
@@ -105,7 +114,7 @@ function drawFocusedIcon(t, reducedMotion) {
   const dotX = SIZE - 12;
   const dotY = SIZE - 12;
   const dotRadius = 7;
-  const glowPulse = reducedMotion ? 0.5 : (Math.sin((t / 1300) * Math.PI * 2) + 1) / 2;
+  const glowPulse = reducedMotion ? 0.5 : (Math.sin((t / 1500) * Math.PI * 2) + 1) / 2;
 
   if (!reducedMotion) {
     const pingCycle = 3000;
@@ -162,36 +171,46 @@ const WAVE_FRAMES = [waveSvg(-14), waveSvg(14)];
 const WAVE_FRAME_INTERVAL = 450;
 
 export default function DynamicFavicon() {
-  const rafRef = useRef(null);
   const waveIntervalRef = useRef(null);
 
   useEffect(() => {
     const link = getFaviconLink();
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Phones don't show tab favicons, so skip the per-frame canvas encode there.
+    // Phones don't show tab favicons, so skip the animation there.
     const staticOnly = () => reducedMotionQuery.matches || window.matchMedia("(pointer: coarse)").matches;
     const pageTitle = document.title || ORIGINAL_TITLE;
+    const idle = window.requestIdleCallback
+      ? (fn) => window.requestIdleCallback(fn, { timeout: 3000 })
+      : (fn) => setTimeout(fn, 80);
+    const cancelIdle = window.cancelIdleCallback ?? clearTimeout;
+    const frames = [];
     let startTimer = null;
+    let building = null;
+    let playTimer = null;
 
-    let start = null;
-    let lastDraw = -Infinity;
-
-    const animateFocused = (timestamp) => {
-      if (start === null) start = timestamp;
-      const elapsed = timestamp - start;
-      if (timestamp - lastDraw >= FRAME_INTERVAL) {
-        link.href = drawFocusedIcon(elapsed, false);
-        lastDraw = timestamp;
-      }
-      rafRef.current = requestAnimationFrame(animateFocused);
+    // Cycles the finished frames; setting the link is all each tick does.
+    const play = () => {
+      let i = 0;
+      playTimer = setInterval(() => {
+        link.href = frames[i];
+        i = (i + 1) % frames.length;
+      }, FRAME_INTERVAL);
+    };
+    // Draws the loop's frames in the page's idle time, a few at a time, so it never holds the page up.
+    const build = (deadline) => {
+      building = null;
+      do frames.push(drawFocusedIcon(frames.length * FRAME_INTERVAL, false));
+      while (frames.length < FRAME_COUNT && deadline?.timeRemaining?.() > 6);
+      if (frames.length < FRAME_COUNT) building = idle(build);
+      else play();
     };
 
     const stopFocusedAnimation = () => {
       clearTimeout(startTimer);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+      if (building !== null) cancelIdle(building);
+      building = null;
+      clearInterval(playTimer);
+      playTimer = null;
     };
 
     const stopWaveAnimation = () => {
@@ -213,17 +232,18 @@ export default function DynamicFavicon() {
       }, WAVE_FRAME_INTERVAL);
     };
 
+    let still = null;
     const applyFocusedState = () => {
       stopWaveAnimation();
       document.title = pageTitle;
-      link.href = drawFocusedIcon(0, true);
+      still ??= drawFocusedIcon(0, true);
+      link.href = still;
       if (staticOnly()) return;
-      start = null;
-      lastDraw = -Infinity;
       clearTimeout(startTimer);
-      startTimer = setTimeout(() => {
-        rafRef.current = requestAnimationFrame(animateFocused);
-      }, document.readyState === "complete" ? 1500 : 5000);
+      startTimer = setTimeout(
+        () => (frames.length === FRAME_COUNT ? play() : (building = idle(build))),
+        document.readyState === "complete" ? 3000 : 6000
+      );
     };
 
     const handleVisibilityChange = () => {

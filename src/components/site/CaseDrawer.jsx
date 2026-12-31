@@ -29,7 +29,7 @@ export default function CaseDrawer() {
     const initial = new URLSearchParams(location.search).get('case');
     const openInitial = () => onOpen({ detail: initial });
     if (initial) {
-      if (document.documentElement.classList.contains('is-ready')) openInitial();
+      if (document.documentElement.classList.contains('is-ready') || !document.querySelector('.loader')) openInitial();
       else window.addEventListener('preloader:done', openInitial, { once: true });
     }
     return () => {

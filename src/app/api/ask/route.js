@@ -22,11 +22,11 @@ function cleanHistory(raw) {
 export async function POST(req) {
   if (!process.env.GROQ_API_KEY) {
     console.error('Ask API: GROQ_API_KEY is not set');
-    return json({ error: 'My AI brain isn’t configured on this server yet — but I can still point you around the page.' }, 503);
+    return json({ error: 'The AI isn’t switched on here yet, but the links below still work.' }, 503);
   }
   if (crossOrigin(req)) return json({ error: 'Forbidden' }, 403);
   if (rateLimited(`chat:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
-    return json({ error: 'You’re asking faster than I can think — give me a minute and try again.' }, 429);
+    return json({ error: 'That’s a lot of questions at once. Try again in a few minutes.' }, 429);
   }
 
   let history;
@@ -54,7 +54,8 @@ export async function POST(req) {
     );
   } catch (error) {
     console.error('Ask API error:', error?.message ?? error);
-    return json({ error: 'I’m having trouble thinking right now — please try again in a moment.' }, 502);
+    if (error?.status === 429) return json({ error: 'A lot of people are asking at once. Try again in a minute.' }, 429);
+    return json({ error: 'I couldn’t answer that just now. Try again in a moment.' }, 502);
   }
 
   const encoder = new TextEncoder();

@@ -51,7 +51,7 @@ export default function Flythrough() {
           <h3>Engineering Projects</h3>
           
           <article>
-            <h4><a href="https://github.com/AnshveerSinghVIT/Mental_Health_Prediction_ML_Project">Mental Health AI Prediction</a></h4>
+            <h4><a href="https://github.com/Anshveer-Singh/Mental_Health_Prediction_ML_Project">Mental Health AI Prediction</a></h4>
             <p>Diagnostic Classifier developed using Machine Learning, Python, and Flask. Achieved high accuracy in predicting mental health conditions.</p>
           </article>
 
@@ -93,7 +93,7 @@ export default function Flythrough() {
             <li><strong>Email:</strong> <a href="mailto:singhanshveer73@gmail.com">singhanshveer73@gmail.com</a></li>
             <li><strong>Phone:</strong> <a href="tel:+917795478003">+91 7795478003</a></li>
             <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/anshveer-singh-3523b728b/">Anshveer Singh LinkedIn</a></li>
-            <li><strong>GitHub:</strong> <a href="https://github.com/AnshveerSinghVIT/">AnshveerSinghVIT</a></li>
+            <li><strong>GitHub:</strong> <a href="https://github.com/Anshveer-Singh/">Anshveer-Singh</a></li>
             <li><strong>Resume:</strong> <a href="https://drive.google.com/file/d/17Pp8wXhmL6BGtctHEXfqwqHOK5MEcSo4/view">Download PDF Resume</a></li>
             <li><strong>Location:</strong> Bengaluru, India</li>
           </ul>

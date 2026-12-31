@@ -1,6 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { celebrate } from '@/components/launch/celebrate';
+import { emailProblem } from '@/lib/email';
 
 const TOPICS = [
   { id: 'role', label: 'A role on my team', subject: 'Role on our team', prompt: 'Hi Anshveer — we’re building… and think you’d be a great fit for…' },
@@ -27,13 +29,22 @@ export default function EmailForm({ onDone, title = 'Send Anshveer a message', c
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    const wrong = emailProblem(data.email);
+    if (wrong) {
+      setError(wrong);
+      setState('error');
+      form.elements.email.focus();
+      return;
+    }
+    const at = form.getBoundingClientRect();
     setState('sending');
     try {
-      const res = await fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, via: 'chat' }) });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error);
       }
+      celebrate(at.left + at.width / 2, Math.min(at.bottom, innerHeight - 40), { big: true });
       form.reset();
       setTopic(null);
       setSubject('');

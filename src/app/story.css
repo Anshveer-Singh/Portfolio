@@ -1,0 +1,161 @@
+/* The opening: ink, deep indigo, and one source of light that everything answers to. */
+
+/* ---------- The opening ---------- */
+.open,
+.story {
+  --ink: #07070d;
+  --ice: #dfe8ff;
+  position: relative;
+  background: var(--ink);
+  color: #f1f3fb;
+}
+.open {
+  --face: 34svh;
+  height: 100vh;
+  height: 100svh;
+  min-height: var(--low, 540px);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* The plate of light, centred on his face. */
+.op-veil {
+  position: absolute;
+  left: 50%;
+  top: 36svh;
+  width: 214svh;
+  height: 214svh;
+  max-width: none;
+  translate: -50% -50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+}
+.op-me {
+  position: absolute;
+  left: 50%;
+  top: 10svh;
+  width: auto;
+  height: 87svh;
+  max-width: none;
+  translate: -58.3% 0;
+  user-select: none;
+}
+.op-copy {
+  position: absolute;
+  inset: auto var(--gut) 9svh;
+  /* As wide as his name, so the name stands under him and the ring, on the same centre line. */
+  width: fit-content;
+  margin: 0 auto;
+}
+.op-hi {
+  margin: 0 0 0.05em 0.12em;
+  font-family: var(--fi);
+  font-style: italic;
+  font-size: clamp(28px, 5.4svh, 46px);
+  line-height: 1;
+  color: var(--ice);
+}
+.op-name {
+  margin: 0;
+  font-family: var(--fi);
+  font-weight: 400;
+  font-size: min(13.6vw, 27svh);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: #f6f7fd;
+}
+.op-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 4.6svh;
+  text-align: center;
+}
+.op-sub {
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  color: #b3b9d2;
+}
+.open-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px 22px;
+}
+.open .hs {
+  border-width: 1px;
+  border-color: rgba(223, 232, 255, 0.28);
+}
+/* Everything arrives with the light, once: he comes forward, the name rises, the rest follows. */
+@media (prefers-reduced-motion: no-preference) {
+  .op-veil {
+    animation: op-light 2.2s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  .op-me {
+    animation: op-near 1.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  .op-hi,
+  .op-name span,
+  .op-foot {
+    animation: op-rise 1.1s cubic-bezier(0.16, 0.9, 0.2, 1) 0.12s both;
+  }
+  .op-name span {
+    display: inline-block;
+  }
+  .op-name span + span {
+    animation-delay: 0.2s;
+  }
+  .op-foot {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes op-light {
+  from { transform: rotate(-34deg) scale(0.84); }
+}
+@keyframes op-near {
+  from { transform: scale(0.955); }
+}
+@keyframes op-rise {
+  from { transform: translateY(26px); }
+}
+/* The phone is framed on its own: him filling the upper frame, his name on two lines, the controls in reach. */
+@media (max-width: 899px) {
+  .op-veil {
+    top: 27svh;
+    width: 236vw;
+    height: 236vw;
+  }
+  .op-me {
+    top: 9svh;
+    height: 62svh;
+    translate: -56% 0;
+  }
+  .op-copy {
+    inset: auto var(--gut) calc(3svh + env(safe-area-inset-bottom));
+    width: auto;
+    text-align: center;
+  }
+  .op-hi {
+    margin-left: 0;
+    font-size: 34px;
+  }
+  .op-name {
+    font-size: min(26.5vw, 15.5svh);
+    line-height: 0.8;
+  }
+  .op-name span {
+    display: block;
+  }
+  .op-foot {
+    display: block;
+    margin-top: 26px;
+  }
+  .op-sub {
+    text-wrap: balance;
+  }
+  .open-cta {
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .open .skip {
+    padding: 11px 0;
+  }
+}

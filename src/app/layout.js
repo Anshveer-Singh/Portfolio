@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
+import { Archivo, Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import DynamicFavicon from '@/components/DynamicFavicon';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -6,10 +6,11 @@ import './sections.css';
 
 const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false });
+const display = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display', display: 'swap' });
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 
 const DESCRIPTION =
-  'Anshveer Singh — software engineer working across AI/ML and full-stack. CS at VIT Vellore (9.34 CGPA), ex-intern at Dell Technologies, building LLM tooling, RAG systems and immersive web experiences.';
+  'Anshveer Singh, software engineer working on security tools, self-healing systems, applied AI and Checksum, an on-device bill splitter. B.Tech in computer science at VIT Vellore.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,7 +26,7 @@ export const metadata = {
     'Anshveer Singh', 'Portfolio', 'Computer Science Engineer', 'Full Stack Developer', 'Next.js Developer',
     'React Developer', '3D Web Design', 'Three.js', 'AI/ML Engineer', 'Software Engineer India',
     'Vellore Institute of Technology', 'Vellore', 'VIT Vellore', 'VIT', 'AI/ML', 'Bengaluru', 'Karnataka',
-    'Machine Learning', 'Artificial Intelligence', 'Engineer', 'Dell Technologies', 'RAG', 'LLM', 'Ghidra',
+    'Machine Learning', 'Artificial Intelligence', 'Engineer', 'Checksum', 'RAG', 'LLM', 'Ghidra',
   ],
   openGraph: {
     title: 'Anshveer Singh — Software Engineer, AI/ML & Full-Stack',
@@ -40,11 +41,11 @@ export const metadata = {
   twitter: { card: 'summary_large_image', title: 'Anshveer Singh — Software Engineer', description: DESCRIPTION },
 };
 
-export const viewport = { themeColor: '#efece6' };
+export const viewport = { themeColor: '#0a0a0c' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
         <DynamicFavicon />
         {children}
