@@ -297,8 +297,10 @@ export default function Flow() {
       W = main.clientWidth;
       vh = innerHeight;
       q = Math.min(W < 900 ? 2 : 1.5, devicePixelRatio || 1);
-      cv.width = Math.round(W * q);
-      cv.height = Math.round(vh * 1.5 * q);
+      // Sizing a canvas wipes it and costs a frame, so only when it has really changed.
+      const [cw, ch] = [Math.round(W * q), Math.round(vh * 1.5 * q)];
+      if (cv.width !== cw) cv.width = cw;
+      if (cv.height !== ch) cv.height = ch;
       cv.style.height = `${vh * 1.5}px`;
       S = W < 900 ? crossings(main, W) : routes(main, W);
     };

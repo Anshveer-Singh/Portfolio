@@ -456,6 +456,9 @@ html[data-scene='4'] .lx::after {
 .wk-b[aria-expanded='true'] .wk-n {
   color: #fff;
 }
+.wk-f {
+  display: contents;
+}
 .wk-p {
   grid-column: 2;
   grid-row: 1 / -1;
@@ -1190,15 +1193,28 @@ html.flow :is(.xp-line svg, .ed-ray) {
   .wk-k {
     align-self: start;
   }
-  .wk-b[aria-expanded='true'] .wk-pic {
-    display: none;
+  /* The small picture gives way and the name slides into its place, larger. The row keeps its height throughout. */
+  .wk-n,
+  .wk-k {
+    transform-origin: 0 100%;
+    transition: color 0.25s, transform 0.56s cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .wk-b[aria-expanded='true'] :is(.wk-n, .wk-k) {
-    grid-column: 1 / -1;
-    transform: none;
+  .wk-pic {
+    transition: opacity 0.26s 0.3s;
+  }
+  .wk-b[aria-expanded='true'] .wk-pic {
+    opacity: 0;
+    transition: opacity 0.2s;
   }
   .wk-b[aria-expanded='true'] .wk-n {
-    font-size: 32px;
+    transform: translateX(-82px) scale(1.24);
+  }
+  .wk-b[aria-expanded='true'] .wk-k {
+    transform: translateX(-82px);
+  }
+  .wk-f {
+    display: block;
+    overflow: hidden;
   }
   .wk-p {
     padding: 14px 0 22px;

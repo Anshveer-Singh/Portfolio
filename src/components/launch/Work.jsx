@@ -5,6 +5,10 @@ import Rest from './Rest';
 import Thumb from './Thumb';
 import { EXHIBIT, WORK } from '@/lib/work';
 
+// How long a project takes to unfold on a phone.
+const FOLD = 560;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const ORDER = ['driver-analysis', 'vall', 'examguide', 'realpro', 'checksum', 'self-healing', 'mental-health'].map((id) => WORK.find((w) => w.id === id));
 // Made-up bytes for the driver's picture, with the call that matters lit up.
 const BYTES = Array.from({ length: 11 }, (_, i) => Array.from({ length: 24 }, (_, j) => (((i * 97 + j * 57 + i * j * 31 + 41) * 73) % 256).toString(16).padStart(2, '0')).join(' '));
@@ -45,6 +49,8 @@ export default function Work() {
   // The project being left, while the glass is still passing over it.
   const [prev, setPrev] = useState(null);
   const [fresh, setFresh] = useState(false);
+  // On a phone, the ones still folding shut.
+  const [shut, setShut] = useState([]);
   const art = useRef(null);
   const held = useRef(null);
 
@@ -52,7 +58,59 @@ export default function Work() {
   useLayoutEffect(() => {
     const h = held.current;
     held.current = null;
-    if (h) scrollBy({ top: h.el.getBoundingClientRect().top - h.top, behavior: 'instant' });
+    if (!h) return undefined;
+    const top = () => h.el.getBoundingClientRect().top;
+    const by = (d) => d && scrollBy({ top: d, behavior: 'instant' });
+    if (!h.folds) {
+      by(top() - h.top);
+      return undefined;
+    }
+    // One clock for all of it: the old project folds shut as the new one unfolds, and the page is moved by the same
+    // amount in the same frame. The name drifts only as far as it must for the picture and the problem to be on the screen.
+    const root = document.documentElement;
+    const mine = h.el.parentElement.querySelector('.wk-f');
+    const full = mine.firstElementChild.offsetHeight;
+    const folds = [...h.el.closest('.wk-l').querySelectorAll('.wk-f')].map((el) => ({
+      el,
+      from: el === mine && !el.style.height ? 0 : el.offsetHeight,
+      to: el === mine ? full : 0,
+    }));
+    const lay = (e) => folds.forEach((f) => (f.el.style.height = `${Math.round(f.from + (f.to - f.from) * e)}px`));
+    const need = Math.min(full, mine.querySelector('.wk-art').offsetHeight + 110);
+    const bar = parseFloat(getComputedStyle(root).scrollPaddingTop) || 76;
+    const drift = Math.max(bar, Math.min(h.top, innerHeight - 20 - h.el.offsetHeight - need)) - h.top;
+    let free = false;
+    let raf = 0;
+    let t0 = 0;
+    const letGo = () => (free = true);
+    const frame = (e) => {
+      const was = top();
+      lay(e);
+      // Once the visitor scrolls, the page is only kept from jumping and is otherwise theirs.
+      by(top() - (free ? was : h.top + Math.round(drift * e)));
+    };
+    const step = (now) => {
+      t0 ||= now;
+      const t = Math.min(1, (now - t0) / FOLD);
+      frame(t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+      if (t < 1) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      mine.style.height = '';
+      setShut([]);
+    };
+    root.style.overflowAnchor = 'none';
+    frame(0);
+    raf = requestAnimationFrame(step);
+    addEventListener('touchstart', letGo, { passive: true });
+    addEventListener('wheel', letGo, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      root.style.overflowAnchor = '';
+      removeEventListener('touchstart', letGo);
+      removeEventListener('wheel', letGo);
+    };
   }, [at]);
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('flow:measure'));
@@ -102,6 +160,7 @@ export default function Work() {
         {ORDER.map((p) => {
           const on = p.id === at;
           const e = EXHIBIT[p.id];
+          const going = !on && shut.includes(p.id);
           return (
             <li key={p.id}>
               <button
@@ -111,9 +170,11 @@ export default function Work() {
                 aria-controls={on ? 'wk-now' : undefined}
                 onClick={(ev) => {
                   if (on) return;
-                  held.current = { el: ev.currentTarget, top: ev.currentTarget.getBoundingClientRect().top };
+                  const folds = innerWidth < 900 && !still();
+                  held.current = { el: ev.currentTarget, top: ev.currentTarget.getBoundingClientRect().top, folds };
                   setFresh(true);
-                  setPrev(matchMedia('(prefers-reduced-motion: reduce)').matches ? null : at);
+                  setPrev(folds || still() ? null : at);
+                  setShut(folds ? [...shut.filter((id) => id !== p.id), at] : []);
                   setAt(p.id);
                 }}
               >
@@ -123,32 +184,34 @@ export default function Work() {
                 <span className="wk-n">{p.title}</span>
                 <span className="wk-k">{p.type}</span>
               </button>
-              {on && (
-                <div className="wk-p xv-card" id="wk-now" data-new={fresh ? '' : undefined}>
-                  <div className="wk-art" ref={art} data-glass={prev ? '' : undefined} style={prev ? { '--g': 0 } : undefined}>
-                    <Rest className="wk-in" data-vt={p.id}>
-                      <Art id={p.id} />
-                    </Rest>
-                    {prev && (
-                      <>
-                        <div className="wk-old" aria-hidden="true">
-                          <Art id={prev} />
-                        </div>
-                        <i className="wk-pane" aria-hidden="true" />
-                      </>
-                    )}
-                  </div>
-                  <div className="wk-t">
-                    <div>
-                      <h3>{e.problem}</h3>
-                      <p>{e.did}</p>
+              {(on || going) && (
+                <div className="wk-f" inert={going}>
+                  <div className="wk-p xv-card" id={on ? 'wk-now' : undefined} data-new={on && fresh ? '' : undefined}>
+                    <div className="wk-art" ref={on ? art : undefined} data-glass={on && prev ? '' : undefined} style={on && prev ? { '--g': 0 } : undefined}>
+                      <Rest className="wk-in" data-vt={on ? p.id : undefined}>
+                        <Art id={p.id} />
+                      </Rest>
+                      {on && prev && (
+                        <>
+                          <div className="wk-old" aria-hidden="true">
+                            <Art id={prev} />
+                          </div>
+                          <i className="wk-pane" aria-hidden="true" />
+                        </>
+                      )}
                     </div>
-                    <div>
-                      <p className="wk-out">{e.result}</p>
-                      <p className="wk-with">{p.stack.join(', ')}</p>
-                      <button type="button" className="lk" data-open={p.id}>
-                        Open {p.title}
-                      </button>
+                    <div className="wk-t">
+                      <div>
+                        <h3>{e.problem}</h3>
+                        <p>{e.did}</p>
+                      </div>
+                      <div>
+                        <p className="wk-out">{e.result}</p>
+                        <p className="wk-with">{p.stack.join(', ')}</p>
+                        <button type="button" className="lk" data-open={p.id}>
+                          Open {p.title}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
